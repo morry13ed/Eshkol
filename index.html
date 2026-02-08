@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<!-- saved from url=(0042)file:///Users/mymac/Downloads/index_1.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Figma Style Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 1200px;
+            width: 100%;
+            padding: 48px;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .header h1 {
+            font-size: 42px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 16px;
+        }
+
+        .header p {
+            font-size: 18px;
+            color: #64748b;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .input-section {
+            margin-bottom: 32px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 16px 20px;
+            font-size: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .input-wrapper input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .input-wrapper input::placeholder {
+            color: #94a3b8;
+        }
+
+        .generate-btn {
+            padding: 16px 48px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+            white-space: nowrap;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .hint {
+            font-size: 14px;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hint::before {
+            content: "💡";
+            font-size: 16px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            margin: 0 auto 20px;
+            border: 4px solid #e2e8f0;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .loading-subtext {
+            font-size: 14px;
+            color: #94a3b8;
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .results-header h2 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .new-generation-btn {
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #667eea;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .new-generation-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .graphics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .graphic-card {
+            background: #f8fafc;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .graphic-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        .graphic-preview {
+            width: 100%;
+            aspect-ratio: 1;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .graphic-preview svg {
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        .graphic-info {
+            padding: 16px;
+        }
+
+        .graphic-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .graphic-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #667eea;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .action-btn:hover {
+            background: #f8fafc;
+            border-color: #667eea;
+        }
+
+        .style-guide {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 24px;
+            margin-top: 32px;
+        }
+
+        .style-guide h3 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 16px;
+        }
+
+        .style-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .style-item {
+            background: white;
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .style-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .style-value {
+            font-size: 14px;
+            color: #1e293b;
+            font-weight: 500;
+        }
+
+        .color-swatch {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .color-box {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .error {
+            display: none;
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            border: 1px solid #fecaca;
+        }
+
+        .error.active {
+            display: block;
+        }
+
+        .error-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .api-key-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .api-key-modal.hidden {
+            display: none;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: modalSlideUp 0.3s ease-out;
+        }
+
+        @keyframes modalSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .modal-header h2 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 12px;
+        }
+
+        .modal-header p {
+            font-size: 14px;
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .modal-body {
+            margin-bottom: 24px;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            transition: all 0.3s ease;
+        }
+
+        .modal-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .modal-help {
+            margin-top: 12px;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .modal-help a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .modal-help a:hover {
+            text-decoration: underline;
+        }
+
+        .modal-footer {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .modal-btn {
+            width: 100%;
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .modal-btn-primary {
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .modal-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .modal-btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .modal-btn-secondary {
+            color: #667eea;
+            background: white;
+            border: 2px solid #e2e8f0;
+        }
+
+        .modal-btn-secondary:hover {
+            background: #f8fafc;
+            border-color: #667eea;
+        }
+
+        .settings-btn {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .settings-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 32px 24px;
+            }
+
+            .header h1 {
+                font-size: 32px;
+            }
+
+            .header p {
+                font-size: 16px;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            .generate-btn {
+                width: 100%;
+            }
+
+            .graphics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                padding: 32px 24px;
+            }
+
+            .settings-btn {
+                bottom: 16px;
+                right: 16px;
+                width: 48px;
+                height: 48px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- API Key Modal -->
+    <div class="api-key-modal hidden" id="api-key-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🔑 Enter Your Claude API Key</h2>
+                <p>Your API key will be stored securely in your browser and never sent anywhere except to Claude's API.</p>
+            </div>
+            <div class="modal-body">
+                <input type="password" id="api-key-input" class="modal-input" placeholder="sk-ant-api03-xxxxx..." autocomplete="off">
+                <div class="modal-help">
+                    Don't have an API key? Get one at 
+                    <a href="https://console.anthropic.com/" target="_blank">console.anthropic.com</a>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-primary" onclick="saveApiKey()">
+                    Save API Key
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Button -->
+    <button class="settings-btn" onclick="openSettings()" title="Settings">
+        ⚙️
+    </button>
+
+    <div class="container">
+        <div class="header">
+            <h1>Figma Style Generator</h1>
+            <p>Paste a Figma link and instantly generate new graphics that match the exact style, colors, and design language</p>
+        </div>
+
+        <div class="error" id="error">
+            <div class="error-title">Error</div>
+            <div id="error-message"></div>
+        </div>
+
+        <div class="input-section" id="input-section">
+            <div class="input-group">
+                <div class="input-wrapper">
+                    <input type="text" id="figma-url" placeholder="https://figma.com/design/abc123/MyDesign?node-id=1-2" value="">
+                </div>
+                <button class="generate-btn" id="generate-btn" onclick="generateGraphics()">
+                    Generate Graphics
+                </button>
+            </div>
+            <div class="hint">
+                Paste a Figma URL with a node-id, or use a link to a specific frame or component
+            </div>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <div class="loading-text">Analyzing Figma design...</div>
+            <div class="loading-subtext">This may take a moment while we extract the style</div>
+        </div>
+
+        <div class="results" id="results">
+            <div class="results-header">
+                <h2>Generated Graphics</h2>
+                <button class="new-generation-btn" onclick="resetForm()">
+                    Generate New
+                </button>
+            </div>
+
+            <div class="graphics-grid" id="graphics-grid">
+                <!-- Graphics will be inserted here -->
+            </div>
+
+            <div class="style-guide">
+                <h3>Extracted Style Guide</h3>
+                <div class="style-info" id="style-info">
+                    <!-- Style information will be inserted here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const CLAUDE_API_ENDPOINT = 'https://api.anthropic.com/v1/messages';
+        const MODEL = 'claude-sonnet-4-20250514';
+        let CLAUDE_API_KEY = '';
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            // Check if API key exists in localStorage
+            const savedApiKey = localStorage.getItem('claude_api_key');
+            if (savedApiKey) {
+                CLAUDE_API_KEY = savedApiKey;
+                document.getElementById('api-key-modal').classList.add('hidden');
+            } else {
+                // Show modal if no API key is saved
+                document.getElementById('api-key-modal').classList.remove('hidden');
+            }
+        });
+
+        // Save API key to localStorage
+        function saveApiKey() {
+            const apiKeyInput = document.getElementById('api-key-input');
+            const apiKey = apiKeyInput.value.trim();
+
+            if (!apiKey) {
+                alert('Please enter an API key');
+                return;
+            }
+
+            if (!apiKey.startsWith('sk-ant-')) {
+                alert('Invalid API key format. Claude API keys start with "sk-ant-"');
+                return;
+            }
+
+            // Save to localStorage and memory
+            localStorage.setItem('claude_api_key', apiKey);
+            CLAUDE_API_KEY = apiKey;
+
+            // Hide modal
+            document.getElementById('api-key-modal').classList.add('hidden');
+            
+            // Clear input for security
+            apiKeyInput.value = '';
+
+            alert('API key saved successfully! You can now generate graphics.');
+        }
+
+        // Open settings (to change API key)
+        function openSettings() {
+            const currentKey = localStorage.getItem('claude_api_key');
+            const message = currentKey 
+                ? 'Current API key: ' + currentKey.substring(0, 20) + '...\n\nWhat would you like to do?'
+                : 'No API key configured.\n\nWhat would you like to do?';
+            
+            const action = confirm(message + '\n\nClick OK to change/set API key\nClick Cancel to keep current settings');
+            
+            if (action) {
+                document.getElementById('api-key-modal').classList.remove('hidden');
+            }
+        }
+
+        // Allow Enter key in API key modal
+        document.addEventListener('DOMContentLoaded', () => {
+            const apiKeyInput = document.getElementById('api-key-input');
+            if (apiKeyInput) {
+                apiKeyInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        saveApiKey();
+                    }
+                });
+            }
+        });
+
+        // Extract node ID from Figma URL
+        function extractNodeId(url) {
+            const match = url.match(/node-id=([^&]+)/);
+            if (match) {
+                return match[1].replace(/-/g, ':');
+            }
+            return null;
+        }
+
+        // Show error message
+        function showError(message) {
+            const errorEl = document.getElementById('error');
+            const errorMessageEl = document.getElementById('error-message');
+            errorMessageEl.textContent = message;
+            errorEl.classList.add('active');
+            setTimeout(() => {
+                errorEl.classList.remove('active');
+            }, 5000);
+        }
+
+        // Reset form
+        function resetForm() {
+            document.getElementById('input-section').style.display = 'block';
+            document.getElementById('results').classList.remove('active');
+            document.getElementById('figma-url').value = '';
+        }
+
+        // Generate graphics
+        async function generateGraphics() {
+            const urlInput = document.getElementById('figma-url');
+            const figmaUrl = urlInput.value.trim();
+
+            if (!figmaUrl) {
+                showError('Please enter a Figma URL');
+                return;
+            }
+
+            if (!CLAUDE_API_KEY) {
+                showError('Please configure your API key first. Click the settings button (⚙️) in the bottom right.');
+                return;
+            }
+
+            const nodeId = extractNodeId(figmaUrl);
+            if (!nodeId) {
+                showError('Could not extract node-id from URL. Make sure your URL includes ?node-id=...');
+                return;
+            }
+
+            // Show loading state
+            document.getElementById('input-section').style.display = 'none';
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('generate-btn').disabled = true;
+
+            try {
+                // Call Claude API to analyze style and generate graphics
+                const response = await fetch(CLAUDE_API_ENDPOINT, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-api-key': CLAUDE_API_KEY,
+                        'anthropic-version': '2023-06-01'
+                    },
+                    body: JSON.stringify({
+                        model: MODEL,
+                        max_tokens: 4096,
+                        messages: [{
+                            role: 'user',
+                            content: `You are a graphic style expert. I need you to:
+
+1. Analyze the Figma design at node ID: ${nodeId}
+2. Extract the graphic style (colors, shapes, composition, effects)
+3. Generate 4 new graphics in the EXACT same style
+4. Return the results as a JSON object
+
+Use the Figma tools to get the design context and screenshot.
+
+Return ONLY a JSON object in this exact format (no other text):
+{
+  "style": {
+    "colors": ["#hex1", "#hex2", "#hex3"],
+    "shapes": "description of shape language",
+    "composition": "description of composition style",
+    "effects": "description of effects used"
+  },
+  "graphics": [
+    {
+      "title": "Graphic 1",
+      "svg": "<svg>...</svg>"
+    },
+    {
+      "title": "Graphic 2", 
+      "svg": "<svg>...</svg>"
+    },
+    {
+      "title": "Graphic 3",
+      "svg": "<svg>...</svg>"
+    },
+    {
+      "title": "Graphic 4",
+      "svg": "<svg>...</svg>"
+    }
+  ]
+}
+
+Make sure each SVG uses the extracted colors and follows the style exactly. Create variations that feel like they belong to the same family.`
+                        }]
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API request failed: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                const contentText = data.content[0].text;
+                
+                // Parse the JSON response
+                const jsonMatch = contentText.match(/\{[\s\S]*\}/);
+                if (!jsonMatch) {
+                    throw new Error('Could not parse response from Claude');
+                }
+                
+                const result = JSON.parse(jsonMatch[0]);
+                
+                // Display results
+                displayResults(result);
+
+            } catch (error) {
+                console.error('Error:', error);
+                showError(`Failed to generate graphics: ${error.message}`);
+                document.getElementById('input-section').style.display = 'block';
+            } finally {
+                document.getElementById('loading').classList.remove('active');
+                document.getElementById('generate-btn').disabled = false;
+            }
+        }
+
+        // Display results
+        function displayResults(data) {
+            const graphicsGrid = document.getElementById('graphics-grid');
+            const styleInfo = document.getElementById('style-info');
+
+            // Clear previous results
+            graphicsGrid.innerHTML = '';
+            styleInfo.innerHTML = '';
+
+            // Display graphics
+            data.graphics.forEach((graphic, index) => {
+                const card = document.createElement('div');
+                card.className = 'graphic-card';
+                card.innerHTML = `
+                    <div class="graphic-preview">
+                        ${graphic.svg}
+                    </div>
+                    <div class="graphic-info">
+                        <div class="graphic-title">${graphic.title}</div>
+                        <div class="graphic-actions">
+                            <button class="action-btn" onclick="downloadSVG(${index})">Download SVG</button>
+                            <button class="action-btn" onclick="copySVG(${index})">Copy Code</button>
+                        </div>
+                    </div>
+                `;
+                graphicsGrid.appendChild(card);
+            });
+
+            // Display style info
+            const styleItems = [
+                { label: 'Colors', value: createColorSwatches(data.style.colors) },
+                { label: 'Shapes', value: data.style.shapes },
+                { label: 'Composition', value: data.style.composition },
+                { label: 'Effects', value: data.style.effects }
+            ];
+
+            styleItems.forEach(item => {
+                const styleItem = document.createElement('div');
+                styleItem.className = 'style-item';
+                styleItem.innerHTML = `
+                    <div class="style-label">${item.label}</div>
+                    <div class="style-value">${item.value}</div>
+                `;
+                styleInfo.appendChild(styleItem);
+            });
+
+            // Store graphics data for download/copy
+            window.generatedGraphics = data.graphics;
+
+            // Show results
+            document.getElementById('results').classList.add('active');
+        }
+
+        // Create color swatches HTML
+        function createColorSwatches(colors) {
+            return colors.map(color => `
+                <div class="color-swatch">
+                    <div class="color-box" style="background-color: ${color}"></div>
+                    <span>${color}</span>
+                </div>
+            `).join('');
+        }
+
+        // Download SVG
+        function downloadSVG(index) {
+            const graphic = window.generatedGraphics[index];
+            const blob = new Blob([graphic.svg], { type: 'image/svg+xml' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${graphic.title.replace(/\s+/g, '-').toLowerCase()}.svg`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Copy SVG code
+        function copySVG(index) {
+            const graphic = window.generatedGraphics[index];
+            navigator.clipboard.writeText(graphic.svg).then(() => {
+                alert('SVG code copied to clipboard!');
+            });
+        }
+
+        // Allow Enter key to trigger generation
+        document.getElementById('figma-url').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                generateGraphics();
+            }
+        });
+    </script>
+
+
+</body></html>
